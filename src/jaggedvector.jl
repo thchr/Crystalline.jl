@@ -111,6 +111,14 @@ JaggedVector() = JaggedVector{Any}()
 Return a zero-initialized `JaggedVector{T}` with iterant lengths given by `lengths`.
 """
 function Base.zeros(::Type{JV}, lengths::AbstractVector{<:Integer}) where JV <: JaggedVector
+    _zeros(JV, lengths)
+end
+# disambiguation vs. Base's `zeros(::Type{T}, dims::Union{Integer, AbstractUnitRange}...)`,
+# which would otherwise be equally applicable to e.g. `zeros(JaggedVector{Int}, 1:3)`
+function Base.zeros(::Type{JV}, lengths::AbstractUnitRange{<:Integer}) where JV <: JaggedVector
+    _zeros(JV, lengths)
+end
+function _zeros(::Type{JV}, lengths) where JV <: JaggedVector
     jv = JV(lengths)
     fill!(jv.data, zero(eltype(eltype(JV))))
     return jv
