@@ -15,7 +15,7 @@ module SquareStaticMatrices
 using LinearAlgebra: checksquare
 using Base: @propagate_inbounds
 
-using StaticArrays: StaticMatrix
+using StaticArrays: StaticMatrix, StaticArray
 import StaticArrays: SMatrix, MMatrix
 import Base: convert, size, getindex, firstindex, lastindex, eachcol, one, zero,
              IndexStyle, copy
@@ -29,7 +29,13 @@ export SqSMatrix
 # parameter, rather than two
 struct SqSMatrix{D, T} <: StaticMatrix{D, D, T}
     cols::NTuple{D, NTuple{D, T}} # tuple of columns (themselves stored as tuples)
+    # restrict the inner constructor to tuples of columns (rather than the default, untyped
+    # one) to avoid ambiguities with StaticArrays' many `(::Type{<:StaticArray})(x)` methods
+    SqSMatrix{D, T}(cols::NTuple{D, Tuple}) where {D, T} = new{D, T}(cols)
 end
+# StaticArrays' generic constructors (e.g., from `UniformScaling` or generators) call the
+# constructor with a flat, column-major tuple of all `D*D` elements
+SqSMatrix{D, T}(xs::Tuple) where {D, T} = SqSMatrix{D, T}(stack_square_tuple(xs))
 
 # ---------------------------------------------------------------------------------------- #
 # AbstractArray interface
@@ -48,7 +54,7 @@ copy(A::SqSMatrix) = A # cf. https://github.com/JuliaLang/julia/issues/41918
 
 # ---------------------------------------------------------------------------------------- #
 # constructors and converters and method disambiguation
-@propagate_inbounds @inline function convert(::Type{SqSMatrix{D, T}}, A::AbstractMatrix) where {D,T}
+@propagate_inbounds @inline function _convert_sqsmatrix(::Type{SqSMatrix{D, T}}, A::AbstractMatrix) where {D,T}
     # TODO: this could be a little bit faster if we used a generated function as they do in
     #       for the StaticArrays ` unroll_tuple(a::AbstractArray, ::Length{L})` method...
     @boundscheck checksquare(A) == D
@@ -58,23 +64,38 @@ copy(A::SqSMatrix) = A # cf. https://github.com/JuliaLang/julia/issues/41918
     SqSMatrix{D,T}(cols)
 end
 
+@propagate_inbounds function convert(::Type{SqSMatrix{D, T}}, A::AbstractMatrix) where {D,T}
+    _convert_sqsmatrix(SqSMatrix{D,T}, A)
+end
+@propagate_inbounds function convert(
+    ::Type{SqSMatrix{D, T}},
+    A::StaticArray{<:Tuple, <:Any, 2} # disambiguation wrt. StaticArrays
+) where {D,T}
+    _convert_sqsmatrix(SqSMatrix{D,T}, A)
+end
+
 # allow an NTuple{D,NTuple{D,T}} to be converted automatically to SqSMatrix{D,T} if relevant
 function convert(::Type{SqSMatrix{D, T}}, cols::NTuple{D, NTuple{D, T}}) where {D,T}
     SqSMatrix{D,T}(cols)
 end
 
-# method disambigutation wrt. StaticArrays
-@propagate_inbounds SqSMatrix{D,T}(A::StaticMatrix{D,D,T}) where {D,T} = convert(SqSMatrix{D,T}, A)
-@propagate_inbounds SqSMatrix{D,T}(A::AbstractMatrix) where {D,T}  = convert(SqSMatrix{D,T}, A)
-@propagate_inbounds SqSMatrix{D}(A::AbstractMatrix{T}) where {D,T} = convert(SqSMatrix{D,T}, A)
-@propagate_inbounds function SqSMatrix(A::AbstractMatrix{T}) where T
-    D = checksquare(A)
-    @inbounds SqSMatrix{D}(A::AbstractMatrix{T})
+# constructors from matrices; each `AbstractMatrix` method has a `StaticArray` twin to
+# disambiguate wrt. StaticArrays' `(::Type{SA})(sa::StaticArray) where SA<:StaticArray`
+const StaticMatrixLike{T} = StaticArray{<:Tuple, T, 2}
+for AT in (:AbstractMatrix, :StaticMatrixLike)
+    @eval begin
+        @propagate_inbounds SqSMatrix{D,T}(A::$AT) where {D,T} = convert(SqSMatrix{D,T}, A)
+        @propagate_inbounds SqSMatrix{D}(A::$AT{T}) where {D,T} = convert(SqSMatrix{D,T}, A)
+        @propagate_inbounds function SqSMatrix(A::$AT{T}) where T
+            D = checksquare(A)
+            @inbounds SqSMatrix{D}(A)
+        end
+    end
 end
 SqSMatrix{D,T}(A::SqSMatrix{D,T}) where {D,T} = A # resolve an ambiguity (StaticMatrix vs. AbstractMatrix)
 SqSMatrix(A::SqSMatrix) = A # resolve another ambiguity
 
-function flatten_nested(cols::NTuple{D, NTuple{D, T}}) where {D,T}
+function flatten_nested(cols::NTuple{D, NTuple{D, Any}}) where D
     ntuple(Val{D*D}()) do idx
        i, j = (idx+D-1)÷D, mod1(idx, D)
        @inbounds cols[i][j]
@@ -93,7 +114,7 @@ end
 
 # use a generated function to stack a "square" NTuple very efficiently: allows efficient
 # conversion from an `SMatrix` to an `SqSmatrix`
-@generated function stack_square_tuple(xs::NTuple{N, T}) where {N,T}
+@generated function stack_square_tuple(xs::NTuple{N, Any}) where N
     D = isqrt(N)
     if D*D != N 
         return :(throw(DomainError($N, "called with tuple of non-square length $N")))

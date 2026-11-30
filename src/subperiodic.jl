@@ -228,8 +228,9 @@ iuc(g::SubperiodicGroup) = label(g)
     end
 end
 
-centering(g::SubperiodicGroup{D,P}) where {D,P} = centering(num(g), D, P)
-function centering(num::Integer, D::Integer, P::Integer)
+centering(g::SubperiodicGroup{D,P}) where {D,P} = _centering(num(g), D, P)
+# NB: not a method of `centering`, since that would be type-piracy on Bravais.jl
+function _centering(num::Integer, D::Integer, P::Integer)
     if D == P
         return centering(num, D)
     else

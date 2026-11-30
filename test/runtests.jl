@@ -90,4 +90,7 @@ using Crystalline, Test
 
     # misc
     include("misc.jl")
+
+    # code quality (method ambiguities, type-piracy, etc.)
+    include("aqua.jl")
 end

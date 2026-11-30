@@ -19,7 +19,7 @@ import Base: getindex, setindex!,      # → iteration/AbstractArray interface
              IndexStyle, size, copy,   # ⤶
              iterate,
              string, zero,
-             readuntil, show, summary,
+             show, summary,
              *, +, -, ==, ImmutableDict,
              isone, one,
              convert, parent,
