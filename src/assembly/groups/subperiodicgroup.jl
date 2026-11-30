@@ -47,7 +47,7 @@ function subperiodicgroup(num::Integer, Dᵛ::Val{D}=Val(3), Pᵛ::Val{P}=Val(2)
     @boundscheck _check_valid_subperiodic_num_and_dim(num, D, P)
     codes = SUBG_CODES_Vs[(D,P)][num]
 
-    cntr = centering(num, D, P)
+    cntr = _centering(num, D, P)
     Ncntr = centering_volume_fraction(cntr, Dᵛ, Pᵛ)
     Nop = (length(codes)+1) # number of operations ÷ by equiv. centering translations
     operations = Vector{SymOperation{D}}(undef, Nop * Ncntr)
