@@ -134,7 +134,8 @@ function levelsetlattice(sgnum::Integer, Dᵛ::Val{D}, idxmax::NTuple{D,Int}=ntu
     orbitcoefs = Vector{Vector{ComplexF64}}()
     deleteidx = Vector{Int}()
     for (o,orb) in enumerate(orbits)
-        start = true; prevspan = []
+        start = true
+        local prevspan::Union{Nothing, Matrix{ComplexF64}} = Matrix{ComplexF64}(undef, 0, 0)
         for (W⁻¹ᵀ, w) in zip(W⁻¹ᵀs, ws)
             conds = zeros(ComplexF64, length(orb), length(orb))
             for (m, G) in enumerate(orb)
@@ -145,7 +146,7 @@ function levelsetlattice(sgnum::Integer, Dᵛ::Val{D}, idxmax::NTuple{D,Int}=ntu
                 # the inverse translation is -W⁻¹w; the phase is thus exp(-iG⋅W⁻¹w) which
                 # is equivalent to exp[-i(W⁻¹ᵀG)w]. We use the latter, so we avoid an
                 # unnecessary matrix-vector product [i.e. dot(G, W⁻¹w) = dot(G′, w)]
-                conds[n,m] = cis(-2π*dot(G′, w)) # cis(x) = exp(ix)
+                conds[n,m] = cispi(-2*dot(G′, w)) # cispi(x) = exp(πix)
             end
 
             nextspan = nullspace(conds-I, atol=NULL_ATOL)          
@@ -153,17 +154,20 @@ function levelsetlattice(sgnum::Integer, Dᵛ::Val{D}, idxmax::NTuple{D,Int}=ntu
                 prevspan = nextspan
                 start = false
             elseif !isempty(prevspan) && !isempty(nextspan)
-                spansect = nullspace([prevspan -nextspan], atol=NULL_ATOL)[size(prevspan, 2)+1:end,:]
-                prevspan = nextspan*spansect
+                spansect = nullspace([prevspan -nextspan], atol=NULL_ATOL)
+                spansect′ = @view spansect[size(prevspan, 2)+1:end,:]
+                prevspan = nextspan * spansect′
             else
                 prevspan = nothing; break
             end
         end
                     
         if !isnothing(prevspan)
-            if size(prevspan,2) != 1; error("Unexpected size of prevspan"); end
+            size(prevspan, 2) ≠ 1 && error("Unexpected size of prevspan")
             coefbasis = vec(prevspan)
-            coefbasis ./= coefbasis[argmax(norm(coefbasis, Inf))]
+            # the coefficients of an orbit are all of equal magnitude (they differ only by
+            # phases), so we fix the overall phase by making the first coefficient unity
+            coefbasis ./= first(coefbasis)
             push!(orbitcoefs, coefbasis)
         else 
             push!(deleteidx, o)
