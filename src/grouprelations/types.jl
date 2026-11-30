@@ -18,7 +18,7 @@ struct GroupRelation{D,AG} # all conjugacy classes of a subgroup
 end
 
 function GroupRelation{AG}(parent::Int, num::Integer, index::Integer, kind::GleicheKind,
-    transforms::Union{Nothing, Vector{ConjugacyTransform{D}}}
+    transforms::Vector{ConjugacyTransform{D}}
     ) where {D,AG}
 return GroupRelation{D,AG}(parent, num, index, kind, transforms)
 end
@@ -55,11 +55,11 @@ function Graphs.has_edge(gr::GroupRelationGraph, src::Integer, dst::Integer)
     return Graphs.has_vertex(gr, src) && dst ∈ gr.fadjlist[src]
 end
 Graphs.has_vertex(gr::GroupRelationGraph, src::Integer) = src ∈ Graphs.vertices(gr)
-function Graphs.outneighbors(gr, src::Integer) # every index "outgoing" upon `src`
+function Graphs.outneighbors(gr::GroupRelationGraph, src::Integer) # every index "outgoing" upon `src`
     Graphs.has_vertex(gr, src) || throw(DomainError(src, "`src` is not in graph"))
     return gr.fadjlist[src]
 end
-function Graphs.inneighbors(gr, src::Integer) # every index "incident" upon `src`
+function Graphs.inneighbors(gr::GroupRelationGraph, src::Integer) # every index "incident" upon `src`
     Graphs.has_vertex(gr, src) || throw(DomainError(src, "`src` is not in graph"))
     idxs = findall(∋(src), gr.fadjlist)
     return idxs
