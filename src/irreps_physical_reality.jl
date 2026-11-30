@@ -435,7 +435,8 @@ function _real_matrices(Xs)
 
     # the unitary part of time reversal, in the same direction as for spinful irreps; here
     # it is symmetric, which is what makes a real form possible at all (see the notes above)
-    Γ = mapto_canonical_unitary(find_intertwiner(conj.(Xs), Xs; transpose_symmetry=+1))
+    # NB: `map(conj, Xs)` rather than `conj.(Xs)`, which does not infer (as of Julia 1.13)
+    Γ = mapto_canonical_unitary(find_intertwiner(map(conj, Xs), Xs; transpose_symmetry=+1))
     if !(Γ*conj(Γ) ≈ I)
         error("Γ is not a symmetric unitary matrix; input cannot be mapped to a real form")
     end
@@ -468,7 +469,9 @@ function _spinful_canonical_matrices(ir::Union{AbstractPGIrrep, AbstractSiteIrre
     if !iscorep(ir)
         # PSEUDOREAL (and spinful): `realify` leaves these unglued, and there is no real
         # form; bring `Γ` to `J` in a basis of Kramers pairs, leaving the matrices complex
-        Γ = mapto_canonical_unitary(find_intertwiner(conj.(Xs), Xs; transpose_symmetry=-1))
+        Γ = mapto_canonical_unitary(
+                find_intertwiner(map(conj, Xs), Xs; transpose_symmetry=-1)
+        )
         Γ ≈ -transpose(Γ) || error("obtained intertwiner is not antisymmetric")
         return let V = _kramers_basis(Γ) # `let` to avoid closure box
             map(X -> V'*X*V, Xs)
@@ -485,7 +488,7 @@ function _spinful_canonical_matrices(ir::Union{AbstractPGIrrep, AbstractSiteIrre
         # COMPLEX, i.e. `D₀ ⊕ D₀′` with `D₀′ ≅ D₀*`: map `D₀′` onto `D₀*`, then rotate to a
         # real form
         D₀′ = [X[n+1:N, n+1:N] for X in Xs]
-        V = mapto_canonical_unitary(find_intertwiner(D₀′, conj.(D₀)))
+        V = mapto_canonical_unitary(find_intertwiner(D₀′, map(conj, D₀)))
         S = kron(ComplexF64[1 1; -im im], I(n)) ./ sqrt(2)
         W = S * _blockdiag2x2(Matrix{ComplexF64}(I, n, n), V)
         return map(X -> W*X*W', Xs)

@@ -75,7 +75,7 @@ for (D, LGIRS) in enumerate(LGIRSDIM)
                     if a == β && debug
                         display(label(lgir⁽ᵃ⁾))
                         display(label(lgir⁽ᵝ⁾))
-                        g_orthog_kron = sum(kron(conj.(D⁽ᵃ⁾[i]), D⁽ᵝ⁾[i]) for i in Base.OneTo(Nₒₚ))
+                        g_orthog_kron = sum(kron(map(conj, D⁽ᵃ⁾[i]), D⁽ᵝ⁾[i]) for i in Base.OneTo(Nₒₚ))
                         display(g_orthog_kron)
                     end
                     for n in Base.OneTo(dim⁽ᵃ⁾), j in Base.OneTo(dim⁽ᵝ⁾)     # rows of each irrep
@@ -151,7 +151,7 @@ if false
 		Nₒₚ = length(D)
 		dimD = size(first(D),1)
 
-		kroncheck = sum(kron(conj.(D[i]), D[i]) for i in Base.OneTo(Nₒₚ))
+		kroncheck = sum(kron(map(conj, D[i]), D[i]) for i in Base.OneTo(Nₒₚ))
 		println("\nIrrep $(string(label)):")
 		println("   |G|/l = $(Nₒₚ/dimD)")
 		display(kroncheck)    
