@@ -189,7 +189,7 @@ function get_irrepvecs(brtags)
         for (kidx,tag) in enumerate(tags)
             for irrep in split(tag, '⊕') # note this irrep tag may contain numerical prefactors!
                 buf = IOBuffer(irrep)
-                prefac_str = readuntil(buf, !isdigit)
+                prefac_str = _readuntil(buf, !isdigit)
                 seek(buf, ncodeunits(prefac_str)) # go back to first non-digit position in buffer
                 if isempty(prefac_str)
                     prefac = Int(1)
@@ -204,6 +204,21 @@ function get_irrepvecs(brtags)
         end
     end
     return irlabs, irvecs
+end
+
+# like `Base.readuntil`, but with a predicate `delim` on characters (rather than a character
+# or string) as the stopping condition
+function _readuntil(io::IO, delim::F; keep::Bool=false) where F<:Function
+    buf = IOBuffer()
+    while !eof(io)
+        c = read(io, Char)
+        if delim(c)
+            keep && write(buf, c)
+            break
+        end
+        write(buf, c)
+    end
+    return String(take!(buf))
 end
 
 has_spinful_tag(tags::AbstractVector{<:AbstractString}) = any(x->occursin(r"\\bar|ˢ", x), tags)

@@ -199,19 +199,6 @@ function printboxchar(io, i, N)
 end
 
 
-function readuntil(io::IO, delim::F; keep::Bool=false) where F<:Function
-    buf = IOBuffer()
-    while !eof(io)
-        c = read(io, Char)
-        if delim(c)
-            keep && write(buf, c)
-            break
-        end
-        write(buf, c)
-    end
-    return String(take!(buf))
-end
-
 
 const text_table_format__compact_borderless = TextTableFormat(;
     borders = text_table_borders__borderless,
