@@ -442,31 +442,6 @@ function Base.isapprox(v1::T, v2::T,
     return isapprox(vabc1, vabc2; kwargs...)
 end
 
-function Base.isapprox(v1::T, v2::T,
-                  cntr::Union{Nothing, Char, AbstractMatrix{<:Real}}=nothing,
-                  modw::Bool=true;
-                  kwargs...) where T<:AbstractPoint{D} where D
-    if modw
-        # equivalence modulo a primitive lattice vector
-        δ = v1 - v2
-        if cntr !== nothing
-            P = if cntr isa Char
-                primitivebasismatrix(cntr, Val(D))
-            else # AbstractMatrix{<:Real}
-                convert(SMatrix{D, D, eltype(cntr), D*D}, cntr)
-            end
-            δ = transform(δ, P)
-        end
-        δ = parent(δ)
-        iδ = round.(δ)
-        if !iszero(iδ)
-            return isapprox(δ, iδ; kwargs...)
-        end
-    end
-    # ordinary equivalence
-    return isapprox(parent(v1), parent(v2); kwargs...)
-end
-
 # Note that the _coefficients_ of a general 𝐤- or 𝐫-vector transforms differently than the
 # reciprocal or direct _basis_, which transforms from non-primed to primed variants. See
 # discussion in Bravais.jl /src/transform.jl.

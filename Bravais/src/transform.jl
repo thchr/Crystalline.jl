@@ -340,6 +340,36 @@ function transform(k::ReciprocalPoint{D}, P::AbstractMatrix{<:Real}) where D
     return ReciprocalPoint{D}(P'*parent(k))
 end
 
+# equivalence of points, optionally modulo a primitive lattice vector (`modw = true`),
+# with `cntr` specifying the centering (or a basis change matrix) of the conventional cell
+function Base.isapprox(
+    v1::T,
+    v2::T,
+    cntr::Union{Nothing, Char, AbstractMatrix{<:Real}} = nothing,
+    modw::Bool = true;
+    kwargs...
+) where T<:AbstractPoint{D} where D
+    if modw
+        # equivalence modulo a primitive lattice vector
+        δ = v1 - v2
+        if cntr !== nothing
+            P = if cntr isa Char
+                primitivebasismatrix(cntr, Val(D))
+            else # AbstractMatrix{<:Real}
+                convert(SMatrix{D, D, eltype(cntr), D*D}, cntr)
+            end
+            δ = transform(δ, P)
+        end
+        δ = parent(δ)
+        iδ = round.(δ)
+        if !iszero(iδ)
+            return isapprox(δ, iδ; kwargs...)
+        end
+    end
+    # ordinary equivalence
+    return isapprox(parent(v1), parent(v2); kwargs...)
+end
+
 # ---------------------------------------------------------------------------------------- #
 
 function primitivize(V::Union{AbstractBasis{D}, AbstractPoint{D}}, cntr::Char) where D

@@ -31,7 +31,7 @@ CrystallineGraphMakieExt = "GraphMakie"
 CrystallineMakieExt = "Makie"
 
 [compat]
-Bravais = "0.2.5"
+Bravais = "0.2.6"
 Combinatorics = "1.0"
 Contour = "0.6.3"
 DelimitedFiles = "1"
