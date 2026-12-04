@@ -6,9 +6,19 @@ $(TYPEDEF)$(TYPEDFIELDS)
     op :: SymOperation{D}
     tr :: Bool
 end
+function MSymOperation(
+    rotation::Union{SMatrix{D,D,<:Real}, MMatrix{D,D,<:Real}},
+    translation::Union{SVector{D,<:Real}, MVector{D,<:Real}},
+    tr::Bool
+) where D
+    MSymOperation(SymOperation(rotation, translation), tr)
+end
+function MSymOperation(rotation::Union{SMatrix{D,D,<:Real}, MMatrix{D,D,<:Real}}, tr::Bool) where D
+    MSymOperation(SymOperation(rotation), tr) # zero-translate convenience constructor
+end
 SymOperation{D}(mop::MSymOperation{D}) where D = mop.op
 timereversal(mop::MSymOperation) = mop.tr
-seitz(mop::MSymOperation) = (s = seitz(mop.op); (mop.tr ? s : s * "′"))
+seitz(mop::MSymOperation) = (s = seitz(mop.op); (mop.tr ? s * '′' : s))
 xyzt(mop::MSymOperation) = xyzt(mop.op) # does not feature time-reversal!
 
 function compose(

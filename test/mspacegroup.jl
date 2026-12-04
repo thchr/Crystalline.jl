@@ -19,3 +19,17 @@ end
     @test mop != mop′ && !isequal(mop, mop′) && hash(mop) != hash(mop′)
     @test length(unique([mop, mop′, mop])) == 2
 end
+
+@testset "`MSymOperation`" begin
+    op = S"-y,x,z+1/2"
+    mop, mop′ = MSymOperation(op, false), MSymOperation(op, true)
+
+    # constructors from rotation & translation parts
+    @test MSymOperation(rotation(op), translation(op), true) == mop′
+    @test MSymOperation(rotation(op), true) == MSymOperation(SymOperation(rotation(op)), true)
+    @test_throws MethodError MSymOperation(Matrix(rotation(op)), true) # static input only
+
+    # the prime marks time reversal
+    @test seitz(mop)  == "{4₀₀₁⁺|0,0,½}"
+    @test seitz(mop′) == "{4₀₀₁⁺|0,0,½}′"
+end
