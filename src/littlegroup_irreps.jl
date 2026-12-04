@@ -152,25 +152,29 @@ _lgirreps_jldfile(::Val{D}, #=Val{S}=# ::Val{true}) where D = DLGIRREPS_JLDFILES
 
 
 # ===== utility functions (loads raw data from the harddisk) =====
-function _load_littlegroups_data(sgnum::Integer, jldfile::JLD2.JLDFile)   
-    jldgroup = jldfile[string(sgnum)]
-    sgops_str::Vector{String}      = jldgroup["sgops"]
-    klabs::Vector{String}          = jldgroup["klab_list"]
-    kstrs::Vector{String}          = jldgroup["kstr_list"]
-    opsidxs::Vector{Vector{Int16}} = jldgroup["opsidx_list"]
+function _load_littlegroups_data(sgnum::Integer, jldfile::JLD2.JLDFile)
+    @lock LGS_JLDLOCK begin # reads mutate `jldfile`: see `LGS_JLDLOCK`
+        jldgroup = jldfile[string(sgnum)]
+        sgops_str::Vector{String}      = jldgroup["sgops"]
+        klabs::Vector{String}          = jldgroup["klab_list"]
+        kstrs::Vector{String}          = jldgroup["kstr_list"]
+        opsidxs::Vector{Vector{Int16}} = jldgroup["opsidx_list"]
 
-    return sgops_str, klabs, kstrs, opsidxs
+        return sgops_str, klabs, kstrs, opsidxs
+    end
 end
 
 function _load_lgirreps_data(sgnum::Integer, jldfile::JLD2.JLDFile)
-    jldgroup = jldfile[string(sgnum)] 
-    # ≈ 70% of the time in loading all irreps is spent in getting Ps_list and τs_list
-    Ps_list::Vector{Vector{Vector{Matrix{ComplexF64}}}}             = jldgroup["matrices_list"]
-    τs_list::Vector{Vector{Union{Nothing,Vector{Vector{Float64}}}}} = jldgroup["translations_list"]
-    realities_list::Vector{Vector{Int8}}                            = jldgroup["realities_list"]
-    cdmls_list::Vector{Vector{String}}                              = jldgroup["cdml_list"]
+    @lock LGIRREPS_JLDLOCK begin # reads mutate `jldfile`: see `LGS_JLDLOCK`
+        jldgroup = jldfile[string(sgnum)]
+        # ≈ 70% of the time in loading all irreps is spent in getting Ps_list and τs_list
+        Ps_list::Vector{Vector{Vector{Matrix{ComplexF64}}}}             = jldgroup["matrices_list"]
+        τs_list::Vector{Vector{Union{Nothing,Vector{Vector{Float64}}}}} = jldgroup["translations_list"]
+        realities_list::Vector{Vector{Int8}}                            = jldgroup["realities_list"]
+        cdmls_list::Vector{Vector{String}}                              = jldgroup["cdml_list"]
 
-    return Ps_list, τs_list, realities_list, cdmls_list
+        return Ps_list, τs_list, realities_list, cdmls_list
+    end
 end
 
 # ---------------------------------------------------------------------------------------- #

@@ -242,6 +242,14 @@ const PGIRREPS_JLDFILE  = Ref{JLD2.JLDFile{JLD2.MmapIO}}()
 const DLGIRREPS_JLDFILES = ntuple(_ -> Ref{JLD2.JLDFile{JLD2.MmapIO}}(), Val(3))
 const DPGIRREPS_JLDFILE = Ref{JLD2.JLDFile{JLD2.MmapIO}}()
 
+# reading a `JLDFile` mutates it (its IO cursor + caches of loaded datasets), and JLD2 does
+# not lock reads: so the handles above must not be read from several threads at once. Each
+# lock guards the files read by one loader (`_load_lgirreps_data`, `_load_pgirreps_data`,
+# `_load_littlegroups_data`), not by one JLD2 file (a loader may cover multiple files)
+const LGS_JLDLOCK      = ReentrantLock() # `_load_littlegroups_data`: `LGS_JLDFILES`
+const LGIRREPS_JLDLOCK = ReentrantLock() # `_load_lgirreps_data`: `(D)LGIRREPS_JLDFILES`
+const PGIRREPS_JLDLOCK = ReentrantLock() # `_load_pgirreps_data`: `(D)PGIRREPS_JLDFILE`
+
 const DATA_DIR = joinpath(dirname(@__DIR__), "data")
 
 function __init__()

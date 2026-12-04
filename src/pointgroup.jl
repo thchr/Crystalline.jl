@@ -90,12 +90,14 @@ _unmangle_pgiuclab(iuclab) = replace(iuclab, "/"=>"_slash_")
 
 # loads 3D point group data from a .jld2 file (by default, the one in `PGIRREPS_JLDFILE`)
 function _load_pgirreps_data(iuclab::String, jldfile::JLD2.JLDFile=PGIRREPS_JLDFILE[])
-    jldgroup = jldfile[_unmangle_pgiuclab(iuclab)]
-    matrices::Vector{Vector{Matrix{ComplexF64}}} = jldgroup["matrices"]
-    realities::Vector{Int8}                      = jldgroup["realities"]
-    cdmls::Vector{String}                        = jldgroup["cdmls"]
+    @lock PGIRREPS_JLDLOCK begin # reads mutate `jldfile`: see `LGS_JLDLOCK`
+        jldgroup = jldfile[_unmangle_pgiuclab(iuclab)]
+        matrices::Vector{Vector{Matrix{ComplexF64}}} = jldgroup["matrices"]
+        realities::Vector{Int8}                      = jldgroup["realities"]
+        cdmls::Vector{String}                        = jldgroup["cdmls"]
 
-    return matrices, realities, cdmls
+        return matrices, realities, cdmls
+    end
 end
 
 # 3D
