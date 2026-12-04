@@ -237,3 +237,18 @@ end
     @test length(orbit(sg′, KVec("1/2,1/2,w"), centering(sg′); modrev=true)) ==
           length(orbit(sg′, KVec("1/2,1/2,w"), centering(sg′))) == 2
 end
+
+@testset "`pointgroup` of operations" begin
+    # nonsymmorphic & body-centered: translations stripped, then reduced to unique operations
+    pg = @inferred pointgroup(spacegroup(230, Val(3)))
+    @test pg isa Vector{SymOperation{3}}
+    @test length(pg) == 48 && all(op -> iszero(translation(op)), pg)
+    @test pointgroup(spacegroup(17, Val(2))) == pointgroup("6mm", Val(2))
+
+    # double groups: g and its barred partner ḡ have the same rotation, but remain distinct
+    dsg = spacegroup(214, Val(3); spinful=Val(true))
+    dpg = @inferred pointgroup(dsg)
+    @test dpg isa Vector{DSymOperation{3}}
+    @test length(dpg) == 2*length(pointgroup(spacegroup(214, Val(3))))
+    @test count(isbarred, dpg) == length(dpg) ÷ 2
+end

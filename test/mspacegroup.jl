@@ -32,4 +32,9 @@ end
     # the prime marks time reversal
     @test seitz(mop)  == "{4₀₀₁⁺|0,0,½}"
     @test seitz(mop′) == "{4₀₀₁⁺|0,0,½}′"
+
+    # `pointgroup`: g and g′ remain distinct (BNS 2.5 = P-11′; 2.6 = P-1′; 2.7 = P_S-1)
+    @test seitz.(pointgroup(mspacegroup(2, 5))) == ["1", "-1", "1′", "-1′"]
+    @test seitz.(pointgroup(mspacegroup(2, 6))) == ["1", "-1′"]
+    @test seitz.(pointgroup(mspacegroup(2, 7))) == ["1", "-1", "1′", "-1′"]
 end

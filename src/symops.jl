@@ -188,26 +188,23 @@ end
 
 # ----- POINT GROUP ASSOCIATED WITH SPACE/PLANE GROUP (FULL OR LITTLE) ---
 """
-    pointgroup(ops:AbstractVector{SymOperation{D}})
-    pointgroup(sg::AbstractGroup)
+    pointgroup(ops::AbstractVector{<:AbstractOperation}) --> Vector{eltype(ops)}
 
-Computes the point group associated with a space group `sg` (characterized by
-a set of operators `ops`, which, jointly with lattice translations generate 
-the space group), obtained by "taking away" any translational parts and 
-then reducing to the resulting unique rotational operations.
-(technically, in the language of Bradley & Cracknell, this is the so-called
-isogonal point group of `sg`; see Sec. 1.5).
+Computes the point group associated with a space group or generic set of symmetry operations
+`ops`, obtained by "taking away" any translational parts and then reducing to the resulting
+unique operations.
 
-Returns a `Vector` of `SymOperation`s.
+In more conventional terminology, this is the co-group of the space group (relative to
+translations), or, in the language of Bradley & Cracknell (Sec. 1.5), the isogonal point
+group of the space group.
 """
-function pointgroup(ops::AbstractVector{SymOperation{D}}) where D
-    # find SymOperations that are unique with respect to their rotational parts
-    pgops = unique(rotation, ops) 
-    # return rotations only from the above unique set (set translations to zero)
-    pgops .= SymOperation.(rotation.(pgops))
-    return pgops
+function pointgroup(ops::AbstractVector{<:AbstractOperation})
+    unique((strip_translation(op) for op in ops))
 end
-pointgroup(sg::Union{SpaceGroup,LittleGroup}) = pointgroup(operations(sg))
+
+strip_translation(op::SymOperation) = SymOperation(rotation(op))
+strip_translation(dop::DSymOperation) = DSymOperation(strip_translation(dop.op), dop.su2)
+strip_translation(mop::MSymOperation) = MSymOperation(strip_translation(mop.op), mop.tr)
 
 # ----- GROUP ELEMENT COMPOSITION -----
 """ 
