@@ -65,21 +65,19 @@ $(TYPEDEF)$(TYPEDFIELDS)
 A double group operation: a spatial operation `op` together with its SU(2) element `su2`
 (see [`SU2`](@ref)), which is how it acts on spin-½ degrees of freedom.
 
-The SU(2) element is carried rather than recomputed, because it is not determined by the
-rotation part alone (see [`SU2`](@ref)) — and because carrying it is what keeps
-[`compose`](@ref) closed.
-
-Whether the operation is ``\\bar{E}``-barred is *not* stored: it follows from `su2` alone,
-in any setting, so [`isbarred`](@ref) computes it on demand rather than every
-[`compose`](@ref) maintaining it.
+The SU(2) element is stored as part of the double group operation, because it is not
+determined by the rotation part alone (see [`SU2`](@ref)); including it is also necessary
+to ensure that composition (see[`compose`](@ref)) is closed.
 """
 @struct_hash_equal_isequal struct DSymOperation{D} <: AbstractOperation{D}
     op  :: SymOperation{D}
     su2 :: SU2
+    # NB: whether the operation is Ē-barred is not stored: instead, we compute it from `su2`
+    #     directly, in any setting, so that `isbarred` works on demand rather than `compose`
+    #     needing to track and maintain this property
 end
 SymOperation{D}(dop::DSymOperation{D}) where D = dop.op
-# a pure lattice translation, which acts trivially on spin
-# (cf. `SymOperation{D}(::AbstractVector)`)
+# a pure lattice translation w/ no spin acting (cf. `SymOperation{D}(::AbstractVector)`)
 function DSymOperation{D}(t::AbstractVector{<:Real}) where D
     return DSymOperation{D}(SymOperation{D}(t), one(SU2))
 end

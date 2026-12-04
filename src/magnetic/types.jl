@@ -22,9 +22,10 @@ seitz(mop::MSymOperation) = (s = seitz(mop.op); (mop.tr ? s * '′' : s))
 xyzt(mop::MSymOperation) = xyzt(mop.op) # does not feature time-reversal!
 
 function compose(
-        mop₁ :: MSymOperation{D},
-        mop₂ :: MSymOperation{D},
-        modτ :: Bool=true) where D
+    mop₁ :: MSymOperation{D},
+    mop₂ :: MSymOperation{D},
+    modτ :: Bool = true
+) where D
     return MSymOperation{D}(compose(mop₁.op, mop₂.op, modτ), xor(mop₁.tr, mop₂.tr))
 end
 
