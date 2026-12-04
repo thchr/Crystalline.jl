@@ -121,10 +121,10 @@ isone(dop::DSymOperation) = isone(dop.op) && isapprox(dop.su2, one(SU2))
 function Base.isapprox(
     dop₁::DSymOperation{D},
     dop₂::DSymOperation{D},
-    vs...;
+    optargs::Vararg{Any, N}; # NB: Vararg{…, N} instead of splatting for specialization
     kws...
-) where D
-    return isapprox(dop₁.su2, dop₂.su2) && isapprox(dop₁.op, dop₂.op, vs...; kws...)
+) where {D, N}
+    return isapprox(dop₁.su2, dop₂.su2) && isapprox(dop₁.op, dop₂.op, optargs...; kws...)
 end
 
 xyzt(dop::DSymOperation) = xyzt(dop.op) # does not feature the SU(2) part!

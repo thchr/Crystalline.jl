@@ -31,11 +31,12 @@ end
 Base.:*(mop₁::MSymOperation{D}, mop₂::MSymOperation{D}) where D = compose(mop₁, mop₂)
 
 function Base.isapprox(
-        mop₁ :: MSymOperation{D},
-        mop₂ :: MSymOperation{D}, 
-        vs...; 
-        kws...) where D
-    return mop₁.tr == mop₂.tr && isapprox(mop₁.op, mop₂.op, vs...; kws...)
+    mop₁ :: MSymOperation{D},
+    mop₂ :: MSymOperation{D}, 
+    optargs :: Vararg{Any, N}; # NB: Vararg{…, N} instead of splatting for specialization
+    kws...
+) where {D, N}
+    return mop₁.tr == mop₂.tr && isapprox(mop₁.op, mop₂.op, optargs...; kws...)
 end
 
 # --- MSpaceGroup ---
