@@ -43,7 +43,7 @@ isspinful(::Type{<:AbstractOperation{D}}) where D = false # default to spinless
 """
 $(TYPEDEF)$(TYPEDFIELDS)
 """
-@struct_hash_equal struct SymOperation{D} <: AbstractOperation{D}
+@struct_hash_equal_isequal struct SymOperation{D} <: AbstractOperation{D}
     rotation    :: SqSMatrix{D, Float64} # a square stack-allocated matrix
     translation :: SVector{D, Float64}
 end
@@ -722,7 +722,7 @@ orbit(lg::LittleGroup) = orbit(spacegroup(num(lg), dim(lg)), position(lg),
 """
 $(TYPEDEF)$(TYPEDFIELDS)
 """
-@struct_hash_equal struct SiteGroup{D} <: AbstractSiteGroup{D, SymOperation{D}}
+@struct_hash_equal_isequal struct SiteGroup{D} <: AbstractSiteGroup{D, SymOperation{D}}
     num::Int
     wp::WyckoffPosition{D}
     operations::Vector{SymOperation{D}}
@@ -1070,7 +1070,7 @@ tag(ct::AbstractCharacterTable) = ct.tag
 """
 $(TYPEDEF)$(TYPEDFIELDS)
 """
-@struct_hash_equal struct CharacterTable{O<:AbstractOperation} <: AbstractCharacterTable
+@struct_hash_equal_isequal struct CharacterTable{O<:AbstractOperation} <: AbstractCharacterTable
     ops::Vector{O}
     irlabs::Vector{String}
     table::Matrix{ComplexF64} # irreps along columns & operations along rows

@@ -12,3 +12,10 @@ using Crystalline, Test
         @test sort_sg ≈ sort_msg
     end
 end
+
+@testset "`MSymOperation`: equality and hashing see time reversal" begin
+    op = S"-y,x,z+1/2"
+    mop, mop′ = MSymOperation(op, false), MSymOperation(op, true)
+    @test mop != mop′ && !isequal(mop, mop′) && hash(mop) != hash(mop′)
+    @test length(unique([mop, mop′, mop])) == 2
+end

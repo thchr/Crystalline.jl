@@ -2,7 +2,7 @@
 """
 $(TYPEDEF)$(TYPEDFIELDS)
 """
-struct MSymOperation{D} <: AbstractOperation{D}
+@struct_hash_equal_isequal struct MSymOperation{D} <: AbstractOperation{D}
     op :: SymOperation{D}
     tr :: Bool
 end

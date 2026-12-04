@@ -155,6 +155,13 @@ end
     @test isbarred(op) == false
 end
 
+@testset "Equality and hashing tell g and ḡ apart" begin
+    g = DSymOperation(S"-y,x,z", SU2(S"-y,x,z", 221))
+    ḡ = DSymOperation(g.op, -g.su2)
+    @test g != ḡ && !isequal(g, ḡ) && hash(g) != hash(ḡ)
+    @test length(unique([g, ḡ, g])) == 2
+end
+
 @testset "Composition is independent of the setting" begin
     # The barring must survive a change of basis, and composition must remain correct there:
     # a lookup keyed on the rotation part could not do this, since primitivizing changes it.

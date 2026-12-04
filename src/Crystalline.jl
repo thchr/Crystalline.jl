@@ -11,7 +11,13 @@ using Reexport
 using DocStringExtensions
 using Statistics: quantile    # →  `filling2isoval` in fourierlattices.jl
 import Graphs
-using StructEquality: @struct_hash_equal # convenient field-based `==` & `hash` of structs
+using StructEquality: @struct_hash_equal, @struct_hash_equal_isequal
+# NB: `@struct_hash_equal` and `@struct_hash_equal_isequal` are macros for automatically
+#     defining field-based `==` & `hash` of structs; the latter also defining field-based
+#     `isequal`. Usually, `@struct_hash_equal` is enough, since generic `isequal` falls back
+#     to `==`; for `AbstractArray`-subtyping types, though, `isequal` falls back to
+#     element-wise comparison, ignoring non-element fields, and then disagreeing w/ `hash`;
+#     so we use `struct_hash_equal_isequal` for any type that subtypes `AbstractArray`
 
 using Base: OneTo, @propagate_inbounds
 

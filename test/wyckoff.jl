@@ -46,6 +46,13 @@ using .BilbaoBandReps: bilbao_bandreps
     end
 end
 
+@testset "SiteGroup: `isequal` & `hash` are field-based, like `==`" begin
+    sg, wps = spacegroup(2, Val(3)), wyckoffs(2, Val(3))
+    g  = sitegroup(sg, wps[1])
+    g′ = SiteGroup{3}(num(g), wps[2], operations(g), cosets(g)) # same operations, other position
+    @test g != g′ && !isequal(g, g′)
+end
+
 @testset "Maximal Wyckoff positions" begin
     for sgnum in 1:MAX_SGNUM[3]
         sg  = spacegroup(sgnum, Val(3))

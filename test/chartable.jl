@@ -52,4 +52,10 @@ end
         @test ct'*ct ≈ χs'*χs # may differ since one dispatches to generic matmul, the other to BLAS
         @test size(ct) == size(χs)
     end
+
+    @testset "`isequal` & `hash` are field-based, like `==`" begin
+        ct = characters(pgirreps("m-3m", Val(3)))
+        ct′ = CharacterTable(ct.ops, ct.irlabs, ct.table, "another tag")
+        @test ct != ct′ && !isequal(ct, ct′)
+    end
 end

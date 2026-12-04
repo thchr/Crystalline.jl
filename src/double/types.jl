@@ -15,7 +15,7 @@ This is the spin-½ part of a double group operation: the two SU(2) elements of 
 operation differ by an overall sign, `u` and `-u`, and that sign is what distinguishes an
 operation from its ``\\bar{E}``-barred partner.
 """
-@struct_hash_equal struct SU2 <: AbstractMatrix{ComplexF64}
+@struct_hash_equal_isequal struct SU2 <: AbstractMatrix{ComplexF64}
     a :: ComplexF64
     b :: ComplexF64
     @inline function SU2(a::ComplexF64, b::ComplexF64)
@@ -73,7 +73,7 @@ Whether the operation is ``\\bar{E}``-barred is *not* stored: it follows from `s
 in any setting, so [`isbarred`](@ref) computes it on demand rather than every
 [`compose`](@ref) maintaining it.
 """
-@struct_hash_equal struct DSymOperation{D} <: AbstractOperation{D}
+@struct_hash_equal_isequal struct DSymOperation{D} <: AbstractOperation{D}
     op  :: SymOperation{D}
     su2 :: SU2
 end

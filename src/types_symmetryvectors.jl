@@ -43,7 +43,7 @@ and `DLGIrrep{D}` for spinful symmetry vectors.
 - From "raw" concatenated vectors: see [`SymmetryVector`](@ref)`(::AbstractVector{<:Integer},
   ...)`.
 """
-@struct_hash_equal mutable struct SymmetryVector{
+@struct_hash_equal_isequal mutable struct SymmetryVector{
     D, IR<:AbstractLGIrrep{D}
 } <: AbstractSymmetryVector{D, IR}
     const lgirsv :: Vector{Collection{IR}}
@@ -416,7 +416,7 @@ dim(::Type{<:AbstractSymmetryVector}) = nothing
 A band representation in dimension `D`, induced from the site symmetry irrep `siteir` (of
 type `SIR`), with symmetry vector `n` over little group irreps of type `IR`.
 """
-@struct_hash_equal struct BandRep{
+@struct_hash_equal_isequal struct BandRep{
     D, IR<:AbstractLGIrrep{D}, SIR<:AbstractSiteIrrep{D}
 } <: AbstractSymmetryVector{D, IR}
     siteir       :: SIR
@@ -521,7 +521,7 @@ julia> SymmetryVector(cbr)
  [Γ₁⁻, R₁⁻, T₁⁻, U₁⁻, V₁⁻, X₁⁻, Y₁⁻, Z₁⁺] (1 band)
 ```
 """
-@struct_hash_equal struct CompositeBandRep{
+@struct_hash_equal_isequal struct CompositeBandRep{
     D, IR<:AbstractLGIrrep{D}, SIR<:AbstractSiteIrrep{D}
 } <: AbstractSymmetryVector{D, IR}
     coefs :: Vector{Rational{Int}}

@@ -69,3 +69,18 @@ end # @testset "(Abstract)SymmetryVectors"
           (brs[1] + brs[2] + brs[3] + brs[4])               # x+y+z ~ +(x,y,z)
     @test (@composite brs[1]+(-2)brs[2]+3brs[3]) == brs[1]+(-2)brs[2]+3brs[3]
 end
+
+@testset "`isequal` & `hash` are field-based, like `==`" begin
+    brs = bandreps(2, Val(3)) # P-1, where brs[1] + brs[2] == brs[3] + brs[4]
+    # same multiplicities, over different irreps
+    n  = SymmetryVector(brs[1])
+    n′ = SymmetryVector(Collection.(reverse.(irreps(n))), multiplicities(n), occupation(n))
+    @test Vector(n) == Vector(n′) && n != n′ && !isequal(n, n′)
+    # band representations differing only in time-reversal
+    br′ = BandRep(brs[1].siteir, brs[1].n, !brs[1].timereversal)
+    @test br′ != brs[1] && !isequal(br′, brs[1])
+    # different decompositions of the same symmetry vector
+    c₁, c₂ = (@composite brs[1] + brs[2]), (@composite brs[3] + brs[4])
+    @test SymmetryVector(c₁) == SymmetryVector(c₂)
+    @test c₁ != c₂ && !isequal(c₁, c₂)
+end
